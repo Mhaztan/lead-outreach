@@ -19,6 +19,8 @@ Return ONLY a JSON object with these string fields:
 
 Channel guidance: local and service businesses (especially in Nigeria) that publish a WhatsApp number usually respond faster there. Corporate and B2B firms usually prefer email. Never choose a channel that has no contact detail if the other one has.
 
+Always write the subject, email_body AND whatsapp_body, even when no email address or phone number was found. Never leave any of the three empty.
+
 Writing rules: mention one specific thing from their website. Use only facts found in the website text or the sender details. Do not invent results, clients, prices, meetings or referrals. No placeholders such as [Name].`;
 
 function buildUserPrompt(settings, page) {
@@ -45,13 +47,31 @@ ${page.extraText}
 >>>`;
 }
 
+const DRAFT_FIELDS = ["business_name", "summary", "fit", "channel", "channel_reason",
+  "email_to", "whatsapp_to", "subject", "email_body", "whatsapp_body"];
+
+// Gemini follows this schema, so it cannot leave fields out.
+const GEMINI_SCHEMA = {
+  type: "OBJECT",
+  properties: Object.fromEntries(DRAFT_FIELDS.map((name) => [name, { type: "STRING" }])),
+  required: DRAFT_FIELDS,
+};
+
 function parseDraft(raw) {
-  const start = raw.indexOf("{");
-  const end = raw.lastIndexOf("}");
+  const start = raw.search(/[[{]/);
+  const end = Math.max(raw.lastIndexOf("}"), raw.lastIndexOf("]"));
   if (start < 0 || end < start) throw new Error("the reply was not JSON");
-  const data = JSON.parse(raw.slice(start, end + 1));
-  if (!data.email_body || !data.whatsapp_body) throw new Error("the reply was missing the drafts");
-  return data;
+  let data = JSON.parse(raw.slice(start, end + 1));
+  // Some replies wrap the object in a list or an outer key.
+  if (Array.isArray(data)) data = data[0] || {};
+  if (!data.email_body && !data.whatsapp_body) {
+    data = Object.values(data).find((v) => v?.email_body || v?.whatsapp_body) || data;
+  }
+  // One usable draft is enough to show.
+  if (!data.email_body && !data.whatsapp_body) {
+    throw new Error(`the reply had no draft. It contained: ${Object.keys(data).join(", ") || "nothing"}`);
+  }
+  return { ...data, email_body: data.email_body || "", whatsapp_body: data.whatsapp_body || "" };
 }
 
 async function postJson(url, headers, body) {
@@ -73,17 +93,29 @@ async function postJson(url, headers, body) {
 
 async function callGemini(settings, userPrompt) {
   const model = settings.geminiModel || DEFAULT_MODELS.geminiModel;
-  const json = await postJson(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    { "x-goog-api-key": settings.geminiKey },
-    {
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-      generationConfig: { responseMimeType: "application/json", maxOutputTokens: 4096 },
-    }
-  );
-  const parts = json?.candidates?.[0]?.content?.parts || [];
-  return parseDraft(parts.filter((p) => !p.thought).map((p) => p.text || "").join(""));
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const request = (extra) => postJson(url, { "x-goog-api-key": settings.geminiKey }, {
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+    generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8192, ...extra },
+  });
+
+  let json;
+  try {
+    json = await request({ responseSchema: GEMINI_SCHEMA });
+  } catch (e) {
+    if (!e.message.startsWith("HTTP 400")) throw e;
+    json = await request({}); // A model that rejects the schema still gets a chance.
+  }
+
+  const candidate = json?.candidates?.[0];
+  const text = (candidate?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
+  try {
+    return parseDraft(text);
+  } catch (e) {
+    const reason = json?.promptFeedback?.blockReason || candidate?.finishReason;
+    throw new Error(reason && reason !== "STOP" ? `${e.message} (stopped: ${reason})` : e.message);
+  }
 }
 
 async function callDeepSeek(settings, userPrompt) {
