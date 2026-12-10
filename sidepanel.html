@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lead Outreach Assistant</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <h1>Lead Outreach</h1>
+    <button id="settings-toggle" class="ghost" type="button">Settings</button>
+  </header>
+
+  <form id="settings" hidden>
+    <h2>Your business</h2>
+    <label>Your name <input name="senderName" autocomplete="name"></label>
+    <label>Company <input name="company"></label>
+    <label>What you offer <textarea name="offer" rows="3" placeholder="e.g. We build booking websites for clinics and salons in Lagos"></textarea></label>
+    <label>Goal of the outreach <input name="goal" placeholder="e.g. Book a 15-minute call"></label>
+    <label>Tone or extra instructions <input name="tone" placeholder="e.g. Warm, no jargon"></label>
+
+    <h2>API keys</h2>
+    <label>Gemini API key <input name="geminiKey" type="password" autocomplete="off"></label>
+    <label>DeepSeek API key (fallback) <input name="deepseekKey" type="password" autocomplete="off"></label>
+    <p class="hint">Keys are saved only in this browser profile.</p>
+    <details>
+      <summary>Model names</summary>
+      <label>Gemini model <input name="geminiModel"></label>
+      <label>DeepSeek model <input name="deepseekModel"></label>
+    </details>
+
+    <h2>Sending</h2>
+    <label>Open email in
+      <select name="mailApp">
+        <option value="gmail">Gmail (web)</option>
+        <option value="mailto">Default email app</option>
+      </select>
+    </label>
+    <label>Country code for local numbers <input name="countryCode" inputmode="numeric"></label>
+    <button type="submit" class="primary">Save settings</button>
+  </form>
+
+  <main>
+    <button id="analyze" class="primary" type="button">Analyze this website</button>
+    <p id="status" role="status"></p>
+
+    <section id="result" hidden>
+      <p class="hint" id="source"></p>
+      <h2 id="business"></h2>
+      <p id="summary"></p>
+      <p id="fit"></p>
+
+      <div class="tabs" role="group" aria-label="Channel">
+        <button type="button" data-channel="email">Email</button>
+        <button type="button" data-channel="whatsapp">WhatsApp</button>
+      </div>
+      <p class="hint" id="reason"></p>
+
+      <div id="email-fields">
+        <label>To <input id="email-to" type="email" list="email-list"></label>
+        <datalist id="email-list"></datalist>
+        <label>Subject <input id="subject"></label>
+        <label>Message <textarea id="email-body" rows="12"></textarea></label>
+      </div>
+      <div id="whatsapp-fields">
+        <label>WhatsApp number <input id="whatsapp-to" type="tel" list="phone-list"></label>
+        <datalist id="phone-list"></datalist>
+        <p class="hint" id="number-preview"></p>
+        <label>Message <textarea id="whatsapp-body" rows="8"></textarea></label>
+      </div>
+
+      <p class="hint" id="found"></p>
+      <div class="actions">
+        <button id="open" class="primary" type="button"></button>
+        <button id="copy" type="button">Copy message</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="scraper.js"></script>
+  <script src="llm.js"></script>
+  <script src="links.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
