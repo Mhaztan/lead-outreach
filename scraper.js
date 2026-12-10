@@ -75,6 +75,22 @@ async function scrapePage() {
     } catch { /* A contact page that fails to load is not fatal. */ }
   }));
 
+  // Add inside scrapePage() and include `signals` in the returned object:
+  const signals = {
+    headings: [...document.querySelectorAll("h1, h2, h3")]
+      .map((el) => el.innerText.trim())
+      .filter(Boolean)
+      .slice(0, 20),
+    ctas: [...document.querySelectorAll("a, button")]
+      .map((el) => el.innerText.trim())
+      .filter((t) => t.length > 1 && t.length < 40)
+      .slice(0, 15),
+    pricingSnippets: [...document.querySelectorAll("*")]
+      .filter((el) => el.children.length === 0 && /[$₦€£]\s?\d+|\/mo|\/month|pricing|free trial|enterprise/i.test(el.innerText))
+      .map((el) => el.innerText.trim())
+      .slice(0, 15)
+  };
+
   return {
     url: location.href,
     host: location.hostname.replace(/^www\./, ""),
@@ -86,5 +102,6 @@ async function scrapePage() {
     emails: [...emails].slice(0, 8),
     whatsapp: [...whatsapp].slice(0, 5),
     phones: [...phones].slice(0, 8),
+    signals
   };
 }

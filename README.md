@@ -4,6 +4,7 @@ A Chrome side-panel extension that reads a prospect's public website, extracts v
 
 ## Features
 - **Zero Hallucinated Contacts:** Only prefills email addresses and phone numbers actually found on the prospect's site or contact pages.
+- **Competitor Intel:** Analyzes a company's value proposition, audience, publicly listed pricing, differentiators, and positioning gaps, with Markdown and CSV export.
 - **Smart Phone Formatting:** Automatically normalizes local phone formats (e.g., Nigerian `0803...` to `234803...`) for WhatsApp links.
 - **Dual-Provider Resilience:** Uses Google Gemini (`gemini-3.5-flash-lite`) by default and falls back automatically to DeepSeek (`deepseek-flash`) on errors or quota limits.
 - **Human-in-the-Loop:** Never auto-sends messages—opens prefilled drafts in Gmail, your default mail client, or WhatsApp Web so you stay in control.

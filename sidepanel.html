@@ -48,9 +48,14 @@
     <div class="consent-box" style="margin: 8px 0; font-size: 12px;">
       <label style="display: flex; gap: 6px; align-items: flex-start; cursor: pointer;">
         <input type="checkbox" id="consent-check" />
-        <span>I consent to sending visible page text to my configured AI provider (Gemini/DeepSeek) to draft
-          outreach.</span>
+        <span>I consent to sending visible page text to my configured AI provider (Gemini/DeepSeek) for analysis and
+          outreach drafting.</span>
       </label>
+    </div>
+
+    <div class="mode-switch" style="display: flex; gap: 6px; margin: 8px 0;">
+      <button type="button" data-mode="outreach" aria-pressed="true" style="flex: 1;">Lead Outreach</button>
+      <button type="button" data-mode="intel" aria-pressed="false" style="flex: 1;">Competitor Intel</button>
     </div>
 
     <button id="analyze" class="primary" type="button">Analyze this website</button>
@@ -85,6 +90,16 @@
       <div class="actions">
         <button id="open" class="primary" type="button"></button>
         <button id="copy" type="button">Copy message</button>
+      </div>
+    </section>
+
+    <section id="intel-result" hidden style="margin-top: 12px;">
+      <h3 id="intel-company" style="margin: 0 0 6px;"></h3>
+      <p id="intel-source" class="muted" style="font-size: 12px;"></p>
+      <div id="intel-cards" style="display: grid; gap: 8px; margin: 10px 0;"></div>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" id="copy-intel">Copy Markdown</button>
+        <button type="button" id="export-intel-csv">Download CSV</button>
       </div>
     </section>
   </main>
