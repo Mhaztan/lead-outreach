@@ -1,42 +1,25 @@
 # Lead Outreach Assistant
 
-Open a prospect's website, click **Analyze this website**, review the draft, then open it in Gmail, your email app, or WhatsApp. Nothing is sent until you press Send there.
+A Chrome side-panel extension that reads a prospect's public website, extracts verified contact details, drafts tailored Email and WhatsApp outreach using Gemini (with automatic DeepSeek fallback), and opens the message prefilled for review before sending.
 
-## Install (about 2 minutes)
+## Features
+- **Zero Hallucinated Contacts:** Only prefills email addresses and phone numbers actually found on the prospect's site or contact pages.
+- **Smart Phone Formatting:** Automatically normalizes local phone formats (e.g., Nigerian `0803...` to `234803...`) for WhatsApp links.
+- **Dual-Provider Resilience:** Uses Google Gemini (`gemini-3.5-flash-lite`) by default and falls back automatically to DeepSeek (`deepseek-flash`) on errors or quota limits.
+- **Human-in-the-Loop:** Never auto-sends messages—opens prefilled drafts in Gmail, your default mail client, or WhatsApp Web so you stay in control.
+- **Privacy-First:** Runs locally with `activeTab` permissions; API keys stay in `chrome.storage.local`.
 
-1. Unzip the folder somewhere permanent (Chrome loads it from there every time).
-2. In Chrome, go to `chrome://extensions` and turn on **Developer mode** (top right).
-3. Click **Load unpacked** and choose the `lead-outreach` folder (the one containing `manifest.json`).
-4. Pin the extension, then click its icon to open the side panel.
+## Installation (Developer Mode)
+1. Clone or download this repository.
+2. Open `chrome://extensions` in Chrome (version 116+).
+3. Enable **Developer mode** in the top right.
+4. Click **Load unpacked** and select the project folder.
+5. Pin **Lead Outreach Assistant** from the toolbar puzzle menu, click it, and enter your business offer and Gemini/DeepSeek API key.
 
-## First-time setup
+## Privacy & Responsible Use
+- Page content is read only when you click **Analyze this website** and is sent directly from your browser to your configured AI provider. See [PRIVACY.md](PRIVACY.md) for details.
+- Users are responsible for complying with local data protection and anti-spam laws (such as NDPA, GDPR, and CAN-SPAM) and platform terms of service.
 
-In the panel's Settings, fill in what you offer and add your keys:
-
-- Gemini: https://aistudio.google.com/apikey
-- DeepSeek (optional fallback): https://platform.deepseek.com/api_keys
-
-Then click **Save settings**.
-
-## How it behaves
-
-- Reads the current page plus up to two contact/about pages on the same site.
-- Tries Gemini first. If it fails for any reason, it tries DeepSeek and tells you why.
-- Only prefills emails and numbers found on the website. You can type your own.
-- Local numbers such as `0803…` get your country code (default 234). Change it, or type the number with `+`, for businesses in other countries.
-- A listed phone number is not always on WhatsApp. Numbers from WhatsApp links are more reliable.
-
-## Models
-
-Gemini 2.5 Flash was retired on 1 December 2026 and its requests are now routed to `gemini-3.5-flash-lite`, so that is the default. The fallback is `deepseek-flash`. Both can be changed under Settings → Model names (for example `gemini-3.8-flash` for stronger writing, at a higher price).
-
-## Things to know
-
-- Chrome will say the extension can read data on all websites. It reads a page only when you click Analyze.
-- The page text and your business details are sent to Google, or to DeepSeek when the fallback runs.
-- API keys are stored unencrypted in your Chrome profile. Fine for your own use; do not share a copy with keys saved, and put a backend in front before publishing it to others.
-- Send relevant, individual messages and respect opt-outs. Bulk unsolicited WhatsApp messages can get your number banned.
-
-## After editing the code
-
-Click the reload arrow on the extension's card in `chrome://extensions`.
+## License & Commercial Use
+- **Open Source:** Licensed under **GNU AGPL-3.0** (see `LICENSE`). Any modified or hosted derivative must also be open-sourced under AGPL-3.0.
+- **Agency / White-Label Licensing:** Need a custom-branded version for your agency or client team without AGPL source-disclosure requirements, or want a managed API plan without handling raw keys? Contact **[YOUR EMAIL]** for commercial licensing.

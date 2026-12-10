@@ -15,7 +15,15 @@ async function loadSettings() {
   for (const field of form.elements) {
     if (field.name) field.value = settings[field.name] ?? "";
   }
+  const { userConsent } = await chrome.storage.local.get("userConsent");
+  if ($("consent-check")) $("consent-check").checked = Boolean(userConsent);
   form.hidden = Boolean(settings.offer && (settings.geminiKey || settings.deepseekKey));
+}
+
+if ($("consent-check")) {
+  $("consent-check").addEventListener("change", (e) => {
+    chrome.storage.local.set({ userConsent: e.target.checked });
+  });
 }
 
 form.addEventListener("submit", async (event) => {
@@ -31,6 +39,11 @@ form.addEventListener("submit", async (event) => {
 $("settings-toggle").addEventListener("click", () => { form.hidden = !form.hidden; });
 
 async function analyze() {
+  if ($("consent-check") && !$("consent-check").checked) {
+    setStatus("Please tick the consent box above before analyzing a website.", true);
+    return;
+  }
+
   const settings = await getSettings();
   if (!settings.offer || !(settings.geminiKey || settings.deepseekKey)) {
     form.hidden = false;
@@ -49,7 +62,7 @@ async function analyze() {
     try {
       [{ result: page }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: scrapePage });
     } catch (e) {
-      throw new Error(`Chrome would not let the extension read this page. ${e.message}`);
+      throw new Error(`Click the extension icon on the toolbar first to grant page access, then retry. (${e.message})`);
     }
     if (!page?.text && !page?.description) throw new Error("No readable text found. Wait for the page to load and try again.");
 

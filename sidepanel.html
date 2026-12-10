@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lead Outreach Assistant</title>
   <link rel="stylesheet" href="sidepanel.css">
 </head>
+
 <body>
   <header>
     <h1>Lead Outreach</h1>
@@ -16,7 +18,8 @@
     <h2>Your business</h2>
     <label>Your name <input name="senderName" autocomplete="name"></label>
     <label>Company <input name="company"></label>
-    <label>What you offer <textarea name="offer" rows="3" placeholder="e.g. We build booking websites for clinics and salons in Lagos"></textarea></label>
+    <label>What you offer <textarea name="offer" rows="3"
+        placeholder="e.g. We build booking websites for clinics and salons in Lagos"></textarea></label>
     <label>Goal of the outreach <input name="goal" placeholder="e.g. Book a 15-minute call"></label>
     <label>Tone or extra instructions <input name="tone" placeholder="e.g. Warm, no jargon"></label>
 
@@ -42,6 +45,14 @@
   </form>
 
   <main>
+    <div class="consent-box" style="margin: 8px 0; font-size: 12px;">
+      <label style="display: flex; gap: 6px; align-items: flex-start; cursor: pointer;">
+        <input type="checkbox" id="consent-check" />
+        <span>I consent to sending visible page text to my configured AI provider (Gemini/DeepSeek) to draft
+          outreach.</span>
+      </label>
+    </div>
+
     <button id="analyze" class="primary" type="button">Analyze this website</button>
     <p id="status" role="status"></p>
 
@@ -83,4 +94,5 @@
   <script src="links.js"></script>
   <script src="sidepanel.js"></script>
 </body>
+
 </html>
